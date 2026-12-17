@@ -1,0 +1,35 @@
+send_command:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: sinum
+    command:
+      required: true
+      example: set_target_temperature
+      selector:
+        text:
+    body:
+      required: false
+      example: 215
+      selector:
+        object:
+
+set_property:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: sinum
+    property:
+      required: true
+      example: hysteresis
+      selector:
+        text:
+    value:
+      required: true
+      example: 0.5
+      selector:
+        object:

@@ -1,0 +1,259 @@
+"""Async client for the Sinum central unit local REST API (v1).
+
+Kept free of Home Assistant imports so it can be split out into a standalone
+PyPI package later. API reference: https://apidocs.sinum.tech
+"""
+from __future__ import annotations
+
+import asyncio
+import json as _json
+import logging
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+import aiohttp
+
+_LOGGER = logging.getLogger(__name__)
+
+DEFAULT_TIMEOUT = 15
+API_PREFIX = "/api/v1"
+
+CLASS_PATH = {
+    "wtp": "wtp",
+    "tech": "tech",
+    "virtual": "virtual",
+    "system_module": "system-module",
+    "sbus": "sbus",
+    "slink": "slink",
+    "smesh": "smesh",
+    "lora": "lora",
+    "modbus": "modbus",
+    "alarm_system": "alarm-system",
+    "video": "video",
+    "custom_device_module": "custom-device-module",
+}
+
+
+class SinumError(Exception):
+    """Base error."""
+
+
+class SinumConnectionError(SinumError):
+    """The central unit could not be reached."""
+
+
+class SinumAuthError(SinumError):
+    """The token was rejected."""
+
+
+class SinumTimeoutError(SinumError):
+    """The central unit answered 408 (device bus did not respond in time)."""
+
+
+class SinumApiError(SinumError):
+    """The API returned an error response."""
+
+    def __init__(self, status: int, message: str) -> None:
+        super().__init__(f"HTTP {status}: {message}")
+        self.status = status
+        self.message = message
+
+
+def normalize_host(host: str) -> str:
+    host = host.strip().rstrip("/")
+    if not host.startswith(("http://", "https://")):
+        host = f"http://{host}"
+    return host
+
+
+class SinumClient:
+    """Minimal async client for the Sinum local API."""
+
+    def __init__(
+        self,
+        host: str,
+        token: str,
+        session: aiohttp.ClientSession,
+        *,
+        timeout: float = DEFAULT_TIMEOUT,
+    ) -> None:
+        self._base = normalize_host(host)
+        self._token = token.strip()
+        self._session = session
+        self._timeout = aiohttp.ClientTimeout(total=timeout)
+        # The docs send the token as-is; some setups expect "Bearer". Detected once.
+        self._auth_value: str | None = None
+
+    @property
+    def base_url(self) -> str:
+        return self._base
+
+    @property
+    def ws_url(self) -> str:
+        return self._base.replace("http", "ws", 1) + API_PREFIX + "/ws"
+
+    @property
+    def auth_header(self) -> dict[str, str]:
+        return {"Authorization": self._auth_value or self._token}
+
+    # ------------------------------------------------------------------ core
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json: Any = None,
+        params: dict[str, Any] | None = None,
+    ) -> Any:
+        url = f"{self._base}{API_PREFIX}{path}"
+        candidates = [self._auth_value] if self._auth_value else [self._token, f"Bearer {self._token}"]
+        last_auth_error: SinumAuthError | None = None
+        for auth in candidates:
+            try:
+                async with self._session.request(
+                    method,
+                    url,
+                    json=json,
+                    params=params,
+                    headers={"Authorization": auth, "Accept": "application/json"},
+                    timeout=self._timeout,
+                ) as resp:
+                    if resp.status in (401, 403):
+                        last_auth_error = SinumAuthError(f"Token rejected ({resp.status})")
+                        continue
+                    self._auth_value = auth
+                    if resp.status == 408:
+                        raise SinumTimeoutError(f"{method} {path} timed out on the device bus")
+                    if resp.status >= 400:
+                        text = await resp.text()
+                        raise SinumApiError(resp.status, _error_text(text))
+                    if resp.status == 204:
+                        return None
+                    body = await resp.read()
+                    if not body:
+                        return None
+                    try:
+                        return _json.loads(body)
+                    except ValueError:
+                        return body
+            except (TimeoutError, aiohttp.ClientConnectionError) as err:
+                raise SinumConnectionError(f"Cannot reach {self._base}: {err}") from err
+            except aiohttp.ClientError as err:
+                raise SinumConnectionError(str(err)) from err
+        raise last_auth_error or SinumAuthError("Token rejected")
+
+    @staticmethod
+    def _data(payload: Any) -> Any:
+        if isinstance(payload, dict) and "data" in payload:
+            return payload["data"]
+        return payload
+
+    # --------------------------------------------------------------- reading
+    async def get_info(self) -> dict[str, Any]:
+        return self._data(await self._request("GET", "/info"))
+
+    async def get_devices(self, modified_since: int | None = None) -> dict[str, list[dict]]:
+        """All devices, grouped by class (wtp, sbus, virtual, ...)."""
+        params = {"modified_since": modified_since} if modified_since else None
+        data = self._data(await self._request("GET", "/devices", params=params))
+        return data if isinstance(data, dict) else {}
+
+    async def get_device(self, device_class: str, device_id: int) -> dict[str, Any]:
+        return self._data(await self._request("GET", f"/devices/{CLASS_PATH[device_class]}/{device_id}"))
+
+    async def get_parent_devices(self) -> dict[str, list[dict]]:
+        data = self._data(await self._request("GET", "/parent-devices"))
+        return data if isinstance(data, dict) else {}
+
+    async def get_rooms(self) -> list[dict[str, Any]]:
+        return self._data(await self._request("GET", "/rooms")) or []
+
+    async def get_scenes(self) -> list[dict[str, Any]]:
+        return self._data(await self._request("GET", "/scenes")) or []
+
+    async def get_snapshot(self, device_id: int) -> dict[str, Any]:
+        return self._data(await self._request("GET", f"/devices/video/{device_id}/snapshot"))
+
+    # --------------------------------------------------------------- writing
+    async def send_command(
+        self,
+        device_class: str,
+        device_id: int,
+        command: str,
+        value: Any = None,
+    ) -> dict[str, Any] | None:
+        """POST /devices/{class}/{id}/command/{command}.
+
+        The API expects the body as {command: value}; commands without
+        parameters ignore the body.
+        """
+        body = {command: value} if value is not None else {}
+        result = await self._request(
+            "POST",
+            f"/devices/{CLASS_PATH[device_class]}/{device_id}/command/{command}",
+            json=body,
+        )
+        return self._data(result) if result is not None else None
+
+    async def patch_device(self, device_class: str, device_id: int, changes: dict[str, Any]) -> dict[str, Any] | None:
+        result = await self._request("PATCH", f"/devices/{CLASS_PATH[device_class]}/{device_id}", json=changes)
+        return self._data(result) if result is not None else None
+
+    async def activate_scene(self, scene_id: int) -> None:
+        await self._request("POST", f"/scenes/{scene_id}/activate", json={})
+
+    # -------------------------------------------------------------- realtime
+    async def listen(
+        self,
+        on_message: Callable[[Any], Awaitable[None] | None],
+        on_connect: Callable[[], None] | None = None,
+    ) -> None:
+        """Connect to the WebSocket and call ``on_message`` for every frame.
+
+        Returns when the connection closes; raises SinumConnectionError on failure.
+        The message format is not documented, so callers should treat frames as
+        hints that something changed.
+        """
+        try:
+            async with self._session.ws_connect(
+                self.ws_url,
+                headers=self.auth_header,
+                heartbeat=30,
+                timeout=aiohttp.ClientWSTimeout(ws_close=10),
+            ) as ws:
+                if on_connect:
+                    on_connect()
+                async for msg in ws:
+                    if msg.type == aiohttp.WSMsgType.TEXT:
+                        try:
+                            payload = msg.json()
+                        except ValueError:
+                            payload = msg.data
+                    elif msg.type == aiohttp.WSMsgType.BINARY:
+                        payload = msg.data
+                    else:
+                        break
+                    result = on_message(payload)
+                    if asyncio.iscoroutine(result):
+                        await result
+        except aiohttp.WSServerHandshakeError as err:
+            if err.status in (401, 403):
+                raise SinumAuthError("WebSocket token rejected") from err
+            raise SinumConnectionError(f"WebSocket handshake failed: {err.status}") from err
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise SinumConnectionError(f"WebSocket error: {err}") from err
+
+
+def _error_text(text: str) -> str:
+    """Extract a readable message from the API error envelope."""
+    try:
+        payload = _json.loads(text)
+    except ValueError:
+        return text[:200]
+    err = payload.get("error", payload) if isinstance(payload, dict) else payload
+    if isinstance(err, dict):
+        msg = err.get("message", err)
+        if isinstance(msg, dict):
+            return str(msg.get("text") or msg)
+        return str(msg)
+    return str(err)[:200]

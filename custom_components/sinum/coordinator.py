@@ -1,0 +1,257 @@
+"""Data coordinator for a Sinum central unit."""
+from __future__ import annotations
+
+import asyncio
+import logging
+from collections import deque
+from dataclasses import dataclass, field
+from datetime import timedelta
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.helpers.debounce import Debouncer
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .api import (
+    SinumApiError,
+    SinumAuthError,
+    SinumClient,
+    SinumConnectionError,
+    SinumError,
+    SinumTimeoutError,
+)
+from .const import (
+    CONF_SCAN_INTERVAL,
+    CONF_USE_WEBSOCKET,
+    DEFAULT_SCAN_INTERVAL,
+    DEFAULT_USE_WEBSOCKET,
+    DOMAIN,
+    WS_RECONNECT_DELAY,
+    WS_REFRESH_DELAY,
+)
+from .model import Catalog, SinumDevice
+
+_LOGGER = logging.getLogger(__name__)
+
+# Rooms, scenes and parent devices change rarely: refresh them every N polls.
+METADATA_EVERY = 20
+
+
+@dataclass
+class SinumData:
+    """Snapshot of the central unit."""
+
+    info: dict[str, Any] = field(default_factory=dict)
+    devices: dict[str, SinumDevice] = field(default_factory=dict)
+    parents: dict[str, dict[str, Any]] = field(default_factory=dict)
+    rooms: dict[int, dict[str, Any]] = field(default_factory=dict)
+    scenes: dict[int, dict[str, Any]] = field(default_factory=dict)
+
+    @property
+    def uid(self) -> str:
+        return str(self.info.get("uid") or self.info.get("tdfp_uuid") or "")
+
+    @property
+    def region(self) -> str:
+        locale = self.info.get("locale") or {}
+        return str(locale.get("region") or self.info.get("id_reg") or "eu").lower()
+
+    def room_name(self, room_id: int | None) -> str | None:
+        room = self.rooms.get(room_id) if room_id else None
+        return room.get("name") if room else None
+
+
+type SinumConfigEntry = ConfigEntry[SinumCoordinator]
+
+
+class SinumCoordinator(DataUpdateCoordinator[SinumData]):
+    """Polls the central unit and listens to its WebSocket."""
+
+    config_entry: SinumConfigEntry
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: SinumConfigEntry,
+        client: SinumClient,
+        catalog: Catalog,
+    ) -> None:
+        interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=timedelta(seconds=interval),
+            request_refresh_debouncer=Debouncer(hass, _LOGGER, cooldown=WS_REFRESH_DELAY, immediate=False),
+        )
+        self.client = client
+        self.catalog = catalog
+        self._poll_count = 0
+        self._ws_task: asyncio.Task | None = None
+        self.ws_connected = False
+        self.ws_samples: deque[Any] = deque(maxlen=25)  # for diagnostics
+
+    # ------------------------------------------------------------ polling
+    async def _async_update_data(self) -> SinumData:
+        previous = self.data or SinumData()
+        try:
+            if not previous.info:
+                info = await self.client.get_info()
+            else:
+                info = previous.info
+            devices_raw = await self.client.get_devices()
+            refresh_meta = self._poll_count % METADATA_EVERY == 0
+            self._poll_count += 1
+            if refresh_meta:
+                parents_raw, rooms, scenes = await asyncio.gather(
+                    self.client.get_parent_devices(),
+                    self.client.get_rooms(),
+                    self.client.get_scenes(),
+                    return_exceptions=True,
+                )
+            else:
+                parents_raw = rooms = scenes = None
+        except SinumAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except SinumTimeoutError as err:
+            if previous.devices:
+                _LOGGER.debug("Device bus timeout, keeping previous state: %s", err)
+                return previous
+            raise UpdateFailed(str(err)) from err
+        except SinumError as err:
+            raise UpdateFailed(str(err)) from err
+
+        data = SinumData(info=info, parents=previous.parents, rooms=previous.rooms, scenes=previous.scenes)
+        for dclass, items in (devices_raw or {}).items():
+            for item in items or []:
+                if not isinstance(item, dict) or "id" not in item:
+                    continue
+                item.setdefault("class", dclass)
+                device = SinumDevice(item, self.catalog)
+                data.devices[device.key] = device
+
+        if isinstance(parents_raw, dict):
+            data.parents = {}
+            for pclass, items in parents_raw.items():
+                for item in items or []:
+                    if isinstance(item, dict) and "id" in item:
+                        data.parents[f"{pclass}:{item['id']}"] = item
+        elif isinstance(parents_raw, Exception):
+            _LOGGER.debug("Parent devices not refreshed: %s", parents_raw)
+        if isinstance(rooms, list):
+            data.rooms = {r["id"]: r for r in rooms if isinstance(r, dict) and "id" in r}
+        if isinstance(scenes, list):
+            data.scenes = {s["id"]: s for s in scenes if isinstance(s, dict) and "id" in s}
+        return data
+
+    # ------------------------------------------------------------ writing
+    async def async_command(self, device: SinumDevice, command: str, value: Any = None) -> None:
+        try:
+            result = await self.client.send_command(device.device_class, device.id, command, value)
+        except SinumApiError as err:
+            raise HomeAssistantError(f"Sinum rejected '{command}' for {device.name}: {err.message}") from err
+        except SinumError as err:
+            raise HomeAssistantError(f"Sinum command '{command}' failed: {err}") from err
+        self._apply_device_update(result)
+        await self.async_request_refresh()
+
+    async def async_patch(self, device: SinumDevice, changes: dict[str, Any]) -> None:
+        try:
+            result = await self.client.patch_device(device.device_class, device.id, changes)
+        except SinumApiError as err:
+            raise HomeAssistantError(f"Sinum rejected change for {device.name}: {err.message}") from err
+        except SinumError as err:
+            raise HomeAssistantError(f"Sinum update failed: {err}") from err
+        self._apply_device_update(result)
+        await self.async_request_refresh()
+
+    async def async_activate_scene(self, scene_id: int) -> None:
+        try:
+            await self.client.activate_scene(scene_id)
+        except SinumError as err:
+            raise HomeAssistantError(f"Scene activation failed: {err}") from err
+
+    @callback
+    def _apply_device_update(self, payload: Any) -> bool:
+        """Merge a returned device object into the current data."""
+        if not self.data or not isinstance(payload, dict):
+            return False
+        if "id" not in payload or "class" not in payload or "type" not in payload:
+            return False
+        key = SinumDevice.make_key(payload["class"], payload["id"])
+        current = self.data.devices.get(key)
+        if current is None:
+            return False
+        merged = {**current.data, **payload}
+        self.data.devices[key] = SinumDevice(merged, self.catalog)
+        self.async_set_updated_data(self.data)
+        return True
+
+    # ---------------------------------------------------------- websocket
+    @callback
+    def async_start_websocket(self) -> None:
+        if not self.config_entry.options.get(CONF_USE_WEBSOCKET, DEFAULT_USE_WEBSOCKET):
+            return
+        self._ws_task = self.config_entry.async_create_background_task(
+            self.hass, self._ws_loop(), f"{DOMAIN}_websocket"
+        )
+
+    async def async_stop_websocket(self) -> None:
+        if self._ws_task:
+            self._ws_task.cancel()
+            self._ws_task = None
+        self.ws_connected = False
+
+    async def _ws_loop(self) -> None:
+        delay = WS_RECONNECT_DELAY.total_seconds()
+        while True:
+            try:
+                await self.client.listen(self._on_ws_message, on_connect=self._on_ws_connect)
+                _LOGGER.debug("Sinum WebSocket closed, reconnecting")
+            except SinumAuthError:
+                _LOGGER.warning("Sinum WebSocket rejected the token; falling back to polling")
+                self.ws_connected = False
+                return
+            except SinumConnectionError as err:
+                _LOGGER.debug("Sinum WebSocket unavailable: %s", err)
+            except asyncio.CancelledError:
+                raise
+            except Exception:  # noqa: BLE001 - never let the listener die silently
+                _LOGGER.exception("Unexpected error in Sinum WebSocket listener")
+            self.ws_connected = False
+            await asyncio.sleep(delay)
+
+    @callback
+    def _on_ws_connect(self) -> None:
+        self.ws_connected = True
+        _LOGGER.debug("Connected to Sinum WebSocket")
+
+    async def _on_ws_message(self, payload: Any) -> None:
+        """Apply device objects found in the frame, otherwise refresh soon.
+
+        The frame format is not documented publicly, so the payload is searched
+        for device objects; anything else just triggers a debounced refresh.
+        """
+        self.ws_samples.append(payload if not isinstance(payload, bytes) else repr(payload[:200]))
+        applied = False
+        for candidate in _iter_device_objects(payload):
+            applied |= self._apply_device_update(candidate)
+        if not applied:
+            await self.async_request_refresh()
+
+
+def _iter_device_objects(payload: Any, depth: int = 0):
+    if depth > 4:
+        return
+    if isinstance(payload, dict):
+        if "id" in payload and "class" in payload and "type" in payload:
+            yield payload
+            return
+        for value in payload.values():
+            yield from _iter_device_objects(value, depth + 1)
+    elif isinstance(payload, list):
+        for value in payload[:200]:
+            yield from _iter_device_objects(value, depth + 1)

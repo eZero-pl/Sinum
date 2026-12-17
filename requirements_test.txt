@@ -1,0 +1,4 @@
+pytest-homeassistant-custom-component
+PyTurboJPEG
+pyyaml
+ruff

@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect a Sinum central unit",
+        "description": "Enter the IP address of the Sinum central unit and an API token. Create the token in the Sinum web panel: Settings → API tokens (a short token is fine).",
+        "data": {
+          "host": "Host",
+          "token": "API token"
+        },
+        "data_description": {
+          "host": "IP address or host name, e.g. 192.168.1.50 or sinum.local",
+          "token": "Token created on the central unit"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token rejected",
+        "description": "The central unit no longer accepts the token. Create a new one in the Sinum web panel.",
+        "data": {
+          "token": "API token"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "data": {
+          "host": "Host",
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the central unit. Check the address and that Home Assistant is in the same network.",
+      "invalid_auth": "The token was rejected.",
+      "unknown": "Unexpected error. See the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This central unit is already configured.",
+      "reauth_successful": "Token updated.",
+      "reconfigure_successful": "Connection updated.",
+      "unique_id_mismatch": "This address belongs to a different central unit."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sinum options",
+        "data": {
+          "scan_interval": "Polling interval",
+          "use_websocket": "Use the WebSocket for instant updates",
+          "create_config_entities": "Create configuration entities (disabled by default)"
+        }
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Send command",
+      "description": "Sends any command from the Sinum API to a device (advanced). The list of commands is in the API documentation.",
+      "fields": {
+        "device_id": {"name": "Device", "description": "Sinum device."},
+        "command": {"name": "Command", "description": "Command name, e.g. turn_on, set_target_temperature, open."},
+        "body": {"name": "Value", "description": "Command parameter in raw API units (e.g. 215 = 21.5 °C). Leave empty for commands without parameters."}
+      }
+    },
+    "set_property": {
+      "name": "Set property",
+      "description": "Changes a writable device property (advanced). The value is given in real units and converted automatically.",
+      "fields": {
+        "device_id": {"name": "Device", "description": "Sinum device."},
+        "property": {"name": "Property", "description": "Property name from the API, e.g. hysteresis."},
+        "value": {"name": "Value", "description": "New value."}
+      }
+    }
+  }
+}

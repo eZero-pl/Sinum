@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Połącz centralę Sinum",
+        "description": "Podaj adres IP centrali Sinum i token API. Token utworzysz w panelu webowym Sinum: Ustawienia → Tokeny API (wystarczy token krótki).",
+        "data": {
+          "host": "Adres",
+          "token": "Token API"
+        },
+        "data_description": {
+          "host": "Adres IP lub nazwa hosta, np. 192.168.1.50 albo sinum.local",
+          "token": "Token utworzony na centrali"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Token odrzucony",
+        "description": "Centrala nie akceptuje już tokenu. Utwórz nowy w panelu webowym Sinum.",
+        "data": {
+          "token": "Token API"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień połączenie",
+        "data": {
+          "host": "Adres",
+          "token": "Token API"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Brak połączenia z centralą. Sprawdź adres i czy Home Assistant jest w tej samej sieci.",
+      "invalid_auth": "Token został odrzucony.",
+      "unknown": "Nieoczekiwany błąd. Szczegóły w logu Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Ta centrala jest już skonfigurowana.",
+      "reauth_successful": "Token zaktualizowany.",
+      "reconfigure_successful": "Połączenie zaktualizowane.",
+      "unique_id_mismatch": "Pod tym adresem jest inna centrala."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Sinum",
+        "data": {
+          "scan_interval": "Interwał odpytywania",
+          "use_websocket": "Używaj WebSocket do natychmiastowych aktualizacji",
+          "create_config_entities": "Twórz encje konfiguracyjne (domyślnie wyłączone)"
+        }
+      }
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Wyślij komendę",
+      "description": "Wysyła dowolną komendę z API Sinum do urządzenia (zaawansowane). Lista komend jest w dokumentacji API.",
+      "fields": {
+        "device_id": {"name": "Urządzenie", "description": "Urządzenie Sinum."},
+        "command": {"name": "Komenda", "description": "Nazwa komendy, np. turn_on, set_target_temperature, open."},
+        "body": {"name": "Wartość", "description": "Parametr komendy w surowych jednostkach API (np. 215 = 21,5 °C). Puste dla komend bez parametrów."}
+      }
+    },
+    "set_property": {
+      "name": "Ustaw właściwość",
+      "description": "Zmienia zapisywalną właściwość urządzenia (zaawansowane). Wartość podajesz w rzeczywistych jednostkach, przeliczenie jest automatyczne.",
+      "fields": {
+        "device_id": {"name": "Urządzenie", "description": "Urządzenie Sinum."},
+        "property": {"name": "Właściwość", "description": "Nazwa właściwości z API, np. hysteresis."},
+        "value": {"name": "Wartość", "description": "Nowa wartość."}
+      }
+    }
+  }
+}

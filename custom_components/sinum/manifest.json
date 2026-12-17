@@ -1,0 +1,15 @@
+{
+  "domain": "sinum",
+  "name": "Sinum (TECH Sterowniki)",
+  "codeowners": [
+    "@ezero"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/ezero/sinum-home-assistant",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/ezero/sinum-home-assistant/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
