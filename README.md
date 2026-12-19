@@ -1,7 +1,7 @@
 # Sinum dla Home Assistant
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-[![Tests](https://github.com/ezero/sinum-home-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/ezero/sinum-home-assistant/actions/workflows/tests.yml)
+[![Tests](https://github.com/eZero-pl/Sinum/actions/workflows/tests.yml/badge.svg)](https://github.com/eZero-pl/Sinum/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Lokalna integracja systemu **Sinum** firmy **TECH Sterowniki** z Home Assistant. Działa bez chmury: łączy się bezpośrednio z centralą przez jej oficjalne lokalne API.
@@ -43,7 +43,7 @@ Zmiany stanu przychodzą na żywo przez WebSocket centrali (`/api/v1/ws`, zdarze
 ## Instalacja
 
 ### HACS (zalecana)
-1. HACS → menu ⋮ → **Własne repozytoria** → dodaj `https://github.com/ezero/sinum-home-assistant`, typ **Integracja**.
+1. HACS → menu ⋮ → **Własne repozytoria** → dodaj `https://github.com/eZero-pl/Sinum`, typ **Integracja**.
 2. Zainstaluj **Sinum (TECH Sterowniki)** i uruchom ponownie Home Assistant.
 
 ### Ręcznie
@@ -74,6 +74,10 @@ Urządzenia trafiają do pomieszczeń zgodnie z pokojami z Sinum, a moduły fizy
 - Przy regionie „us” temperatury są w °F, ale pozostałe jednostki imperialne nie są jeszcze przeliczane.
 - Nowe urządzenia i sceny są wykrywane automatycznie (integracja się przeładowuje).
 
+## Jak powstał ten projekt
+
+Integracja została napisana z pomocą AI (Claude, Anthropic): od analizy oficjalnej specyfikacji API, przez generator katalogu urządzeń, po kod i testy. Zakres, decyzje projektowe i testy na rzeczywistych instalacjach Sinum (centrala Sinum, moduły WTP, termostaty, czujniki) prowadzi autoryzowany instalator systemu Sinum z firmy eZero. Każda wersja przechodzi automatyczne testy (ponad 200 typów urządzeń z dokumentacji API oraz dane z prawdziwej centrali), zanim trafi do wydania.
+
 ## Zgłaszanie problemów
 
 Dołącz **diagnostykę**: Ustawienia → Urządzenia i usługi → Sinum → ⋮ → Pobierz diagnostykę. Tokeny, adresy i identyfikatory są w niej zamazane, a zawiera wszystko, czego potrzeba, żeby obsłużyć nowe urządzenie.
@@ -90,6 +94,10 @@ Local integration for the **Sinum** smart-home system by **TECH Sterowniki** (TE
 - Live updates over the central unit's WebSocket (`device_state_changed` events), with polling as a fallback; config flow, options, reauth, reconfigure, diagnostics.
 
 **Install:** add this repository to HACS as a custom repository (type *Integration*), install, restart, then add **Sinum** and enter the central unit's IP and an API token created in the Sinum web panel.
+
+## How this project was made
+
+This integration was written with AI assistance (Claude by Anthropic): API spec analysis, the device catalog generator, the code and the tests. Scope, design decisions and testing on real Sinum installations are handled by eZero, an authorized Sinum installer. Every release passes automated tests covering all device types from the API documentation plus data captured from a real central unit.
 
 ## License
 
