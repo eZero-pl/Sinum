@@ -21,12 +21,15 @@ from .api import (
     SinumConnectionError,
     SinumError,
     SinumTimeoutError,
+    frame_types,
+    iter_events,
 )
 from .const import (
     CONF_SCAN_INTERVAL,
     CONF_USE_WEBSOCKET,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_USE_WEBSOCKET,
+    DEVICE_CLASSES,
     DOMAIN,
     WS_RECONNECT_DELAY,
     WS_REFRESH_DELAY,
@@ -34,6 +37,9 @@ from .const import (
 from .model import Catalog, SinumDevice
 
 _LOGGER = logging.getLogger(__name__)
+
+# Polling interval while the WebSocket delivers live updates.
+WS_POLL_INTERVAL = timedelta(seconds=120)
 
 # Rooms, scenes and parent devices change rarely: refresh them every N polls.
 METADATA_EVERY = 20
@@ -87,6 +93,7 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             update_interval=timedelta(seconds=interval),
             request_refresh_debouncer=Debouncer(hass, _LOGGER, cooldown=WS_REFRESH_DELAY, immediate=False),
         )
+        self._poll_interval = timedelta(seconds=interval)
         self.client = client
         self.catalog = catalog
         self._poll_count = 0
@@ -245,27 +252,61 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             except Exception:  # noqa: BLE001 - never let the listener die silently
                 _LOGGER.exception("Unexpected error in Sinum WebSocket listener")
             self.ws_connected = False
+            self.update_interval = self._poll_interval
             await asyncio.sleep(delay)
 
     @callback
     def _on_ws_connect(self, mode: str) -> None:
         self.ws_connected = True
+        # Live updates arrive over the WebSocket; polling becomes a safety net.
+        self.update_interval = max(self._poll_interval, WS_POLL_INTERVAL)
         if self.ws_auth_mode != mode:
             _LOGGER.info("Connected to the Sinum WebSocket (authentication: %s)", mode)
         self.ws_auth_mode = mode
 
     async def _on_ws_message(self, payload: Any) -> None:
-        """Apply device objects found in the frame, otherwise refresh soon.
+        """Apply WebSocket events.
 
-        The frame format is not documented publicly, so the payload is searched
-        for device objects; anything else just triggers a debounced refresh.
+        ``device_state_changed`` carries only the changed properties of one
+        device and is merged in place. Structural changes (devices, scenes,
+        rooms added or edited) trigger a refresh; housekeeping events
+        (clock, weather, updates) are ignored.
         """
-        self.ws_samples.append(payload if not isinstance(payload, bytes) else repr(payload[:200]))
-        applied = False
-        for candidate in _iter_device_objects(payload):
-            applied |= self._apply_device_update(candidate)
-        if not applied:
+        if not self.data:
+            return
+        sample = payload if not isinstance(payload, bytes) else repr(payload[:200])
+        if not _is_noise(payload):
+            self.ws_samples.append(sample)
+        changed = False
+        refresh = False
+        for event_type, _details, event in iter_events(payload):
+            if event_type == "device_state_changed" and isinstance(event, dict):
+                key = SinumDevice.make_key(str(event.get("class", "")), event.get("id", -1))
+                device = self.data.devices.get(key)
+                if device is None:
+                    refresh = refresh or str(event.get("class", "")) in DEVICE_CLASSES
+                    continue
+                updates = {k: v for k, v in event.items() if k not in ("class", "id")}
+                if updates:
+                    self.data.devices[key] = SinumDevice({**device.data, **updates}, self.catalog)
+                    changed = True
+            elif event_type in IGNORED_EVENTS:
+                continue
+            elif any(word in event_type for word in ("device", "scene", "room", "parent")):
+                refresh = True
+        if changed:
+            self.async_set_updated_data(self.data)
+        if refresh:
             await self.async_request_refresh()
+
+
+# WebSocket events that do not affect entities.
+IGNORED_EVENTS = {"minute_changed", "update", "weather_changed", "weather", "notification", "ping"}
+
+
+def _is_noise(payload: Any) -> bool:
+    types = frame_types(payload)
+    return bool(types) and types <= IGNORED_EVENTS
 
 
 def parent_class(item: dict[str, Any], fallback: str) -> str:
@@ -275,17 +316,3 @@ def parent_class(item: dict[str, Any], fallback: str) -> str:
         if cls.endswith(suffix):
             return cls[: -len(suffix)]
     return cls
-
-
-def _iter_device_objects(payload: Any, depth: int = 0):
-    if depth > 4:
-        return
-    if isinstance(payload, dict):
-        if "id" in payload and "class" in payload and "type" in payload:
-            yield payload
-            return
-        for value in payload.values():
-            yield from _iter_device_objects(value, depth + 1)
-    elif isinstance(payload, list):
-        for value in payload[:200]:
-            yield from _iter_device_objects(value, depth + 1)

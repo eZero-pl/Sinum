@@ -38,7 +38,7 @@ Katalog urządzeń (`catalog.json`) jest **generowany automatycznie z oficjalnej
 python scripts/generate_catalog.py sinum-local.yaml
 ```
 
-Stan jest odpytywany co 15 s (do zmiany w opcjach). Dodatkowo integracja nasłuchuje na WebSocket centrali i odświeża stan natychmiast po zmianie. Komendy wysłane z HA aktualizują stan od razu.
+Zmiany stanu przychodzą na żywo przez WebSocket centrali (`/api/v1/ws`, zdarzenia `device_state_changed`), tak samo jak w panelu webowym Sinum. Gdy WebSocket działa, odpytywanie co 2 minuty służy tylko jako zabezpieczenie. Bez WebSocketu stan jest odpytywany co 15 s (do zmiany w opcjach).
 
 ## Instalacja
 
@@ -69,7 +69,7 @@ Urządzenia trafiają do pomieszczeń zgodnie z pokojami z Sinum, a moduły fizy
 ## Znane ograniczenia (wersja 0.1)
 
 - Pompy ciepła, CWU, kotły, wentylacja i klimakonwektory mają na razie postać czujników i ustawień. Dedykowane encje `climate`/`water_heater` są w planach.
-- Format wiadomości WebSocket nie jest publicznie udokumentowany. Integracja traktuje je jako sygnał do odświeżenia. Przy samym odpytywaniu dwa identyczne kliknięcia przycisku pod rząd mogą zlać się w jedno zdarzenie.
+- Protokół WebSocket nie jest opisany w dokumentacji API. Integracja obsługuje format używany przez panel webowy (firmware 1.25). Gdy WebSocket jest niedostępny, dwa identyczne kliknięcia przycisku pod rząd mogą zlać się w jedno zdarzenie.
 - Przy regionie „us” temperatury są w °F, ale pozostałe jednostki imperialne nie są jeszcze przeliczane.
 - Nowe urządzenia i sceny są wykrywane automatycznie (integracja się przeładowuje).
 
@@ -86,7 +86,7 @@ Local integration for the **Sinum** smart-home system by **TECH Sterowniki** (TE
 - Covers **every device type** in the Sinum API v1.25.1 (213 device kinds on 11 buses), with entities generated from the official OpenAPI spec.
 - Platforms: climate, light, switch, cover, lock, alarm control panel, event, camera, button (scenes), sensor, binary sensor, number, select.
 - Correct units and scaling (temperatures ×10, energy in Wh, ...); energy sensors are ready for the Energy dashboard.
-- Polling (default 15 s) plus WebSocket-triggered refreshes; config flow, options, reauth, reconfigure, diagnostics.
+- Live updates over the central unit's WebSocket (`device_state_changed` events), with polling as a fallback; config flow, options, reauth, reconfigure, diagnostics.
 
 **Install:** add this repository to HACS as a custom repository (type *Integration*), install, restart, then add **Sinum** and enter the central unit's IP and an API token created in the Sinum web panel.
 

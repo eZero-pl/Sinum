@@ -149,7 +149,7 @@ async def test_ws_remembers_working_mode(hass, aioclient_mock):
     started = asyncio.Event()
 
     async def fake_listen(on_message, on_connect=None, *, auth_mode="header"):
-        if auth_mode in ("header", "bearer"):
+        if auth_mode in ("query_access_token", "header"):
             raise SinumAuthError("unauthorized")
         on_connect()
         started.set()
@@ -158,6 +158,52 @@ async def test_ws_remembers_working_mode(hass, aioclient_mock):
     with patch.object(SinumClient, "listen", side_effect=fake_listen):
         await _setup(hass, aioclient_mock, entry)
         await asyncio.wait_for(started.wait(), 2)
-    assert entry.runtime_data.ws_auth_mode == "query_token"
+    assert entry.runtime_data.ws_auth_mode == "bearer"
     assert entry.runtime_data.ws_connected
     await hass.config_entries.async_unload(entry.entry_id)
+
+
+def test_ws_url_uses_access_token():
+    client = SinumClient(HOST, TOKEN, session=None)  # type: ignore[arg-type]
+    assert SinumClient.WS_AUTH_MODES[0] == "query_access_token"
+    assert client._ws_connect_args("query_access_token")[0] == f"ws://{HOST}/api/v1/ws?access_token={TOKEN}"
+
+
+async def test_ws_events_from_real_hub(hass, aioclient_mock):
+    """Frames captured from the Sinum web panel."""
+    await _setup(hass, aioclient_mock)
+    coordinator = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    requests_before = len(aioclient_mock.mock_calls)
+    frames = [
+        [{"data": {"details": "update_state", "payload": {"update_state": "idle"}, "type": "update"}}],
+        [{"data": {"details": "minutes", "payload": {"time": "2026-12-19T17:41:01+02:00"}, "type": "minute_changed"}}],
+        [{"data": {"details": "temperature", "payload": {"class": "wtp", "id": 12, "temperature": 197},
+                   "type": "device_state_changed"}}],
+        [{"data": {"details": "link_latency", "payload": {"class": "system_module", "id": 3, "link_latency": 1},
+                   "type": "device_state_changed"}}],
+        [{"data": {"details": "state", "payload": {"class": "wtp", "id": 2, "state": False},
+                   "type": "device_state_changed"}}],
+    ]
+    for frame in frames:
+        await coordinator._on_ws_message(frame)
+    await hass.async_block_till_done()
+    assert hass.states.get(_eid(hass, "sensor", f"{UID}_wtp:12_temperature")).state == "19.7"
+    assert hass.states.get(_eid(hass, "light", f"{UID}_wtp:2")).state == "off"
+    # state changes are applied locally, without asking the central unit
+    assert len(aioclient_mock.mock_calls) == requests_before
+    # housekeeping frames are not kept as diagnostics samples
+    assert len(coordinator.ws_samples) == 3
+
+
+async def test_ws_unknown_device_triggers_refresh(hass, aioclient_mock):
+    await _setup(hass, aioclient_mock)
+    coordinator = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    with patch.object(coordinator, "async_request_refresh", AsyncMock()) as refresh:
+        await coordinator._on_ws_message(
+            [{"data": {"details": "state", "payload": {"class": "wtp", "id": 77, "state": True},
+                       "type": "device_state_changed"}}]
+        )
+        await coordinator._on_ws_message(
+            [{"data": {"details": "", "payload": {"city_name": "Wołomin"}, "type": "weather_changed"}}]
+        )
+    assert refresh.await_count == 1

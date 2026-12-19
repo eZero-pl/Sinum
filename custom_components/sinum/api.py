@@ -204,9 +204,9 @@ class SinumClient:
         await self._request("POST", f"/scenes/{scene_id}/activate", json={})
 
     # -------------------------------------------------------------- realtime
-    # The WebSocket authentication scheme is not documented. These variants are
-    # tried in order; the first one that does not answer "unauthorized" is kept.
-    WS_AUTH_MODES = ("header", "bearer", "query_token", "query_access_token", "message")
+    # The Sinum web panel opens /api/v1/ws?access_token=<token>. The other
+    # variants are kept as fallbacks for other firmware versions.
+    WS_AUTH_MODES = ("query_access_token", "header", "bearer", "query_token")
 
     def _ws_connect_args(self, mode: str) -> tuple[str, dict[str, Any]]:
         url = self.ws_url
@@ -239,8 +239,6 @@ class SinumClient:
             async with self._session.ws_connect(
                 url, heartbeat=30, timeout=aiohttp.ClientWSTimeout(ws_close=10), **kwargs
             ) as ws:
-                if auth_mode == "message":
-                    await ws.send_json({"type": "authorization", "payload": {"token": self._token}})
                 connected = False
                 async for msg in ws:
                     if msg.type == aiohttp.WSMsgType.TEXT:
@@ -266,7 +264,24 @@ class SinumClient:
                 raise SinumAuthError(f"WebSocket token rejected ({auth_mode})") from err
             raise SinumConnectionError(f"WebSocket handshake failed: {err.status}") from err
         except (TimeoutError, aiohttp.ClientError) as err:
-            raise SinumConnectionError(f"WebSocket error: {err}") from err
+            # never let the token from the URL end up in a log
+            raise SinumConnectionError(f"WebSocket error: {err}".replace(self._token, "***")) from err
+
+
+def iter_events(payload: Any):
+    """Yield (type, details, payload) for each event in a WebSocket frame.
+
+    Frames are lists like:
+    [{"data": {"type": "device_state_changed", "details": "temperature",
+               "payload": {"class": "wtp", "id": 12, "temperature": 197}}}]
+    """
+    items = payload if isinstance(payload, list) else [payload]
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        data = item.get("data", item)
+        if isinstance(data, dict) and isinstance(data.get("type"), str):
+            yield data["type"], data.get("details"), data.get("payload")
 
 
 def frame_types(payload: Any) -> set[str]:
