@@ -1,6 +1,6 @@
 # Sinum dla Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.hacs.xyz/docs/marketplace/)
 [![Tests](https://github.com/eZero-pl/Sinum/actions/workflows/tests.yml/badge.svg)](https://github.com/eZero-pl/Sinum/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -42,9 +42,13 @@ Zmiany stanu przychodzą na żywo przez WebSocket centrali (`/api/v1/ws`, zdarze
 
 ## Instalacja
 
-### HACS (zalecana)
-1. HACS → menu ⋮ → **Własne repozytoria** → dodaj `https://github.com/eZero-pl/Sinum`, typ **Integracja**.
-2. Zainstaluj **Sinum (TECH Sterowniki)** i uruchom ponownie Home Assistant.
+### Marketplace (Home Assistant 2026.11 i nowsze, zalecana)
+1. **Ustawienia → Marketplace** (przy pierwszym wejściu zaakceptuj informację o dodatkach społeczności).
+2. **Dodaj z linku** → `https://github.com/eZero-pl/Sinum`.
+3. Zainstaluj **Sinum (TECH Sterowniki)**.
+
+### HACS (Home Assistant 2026.10 i starsze)
+HACS → menu ⋮ → **Własne repozytoria** → dodaj `https://github.com/eZero-pl/Sinum`, typ **Integracja**, zainstaluj i uruchom ponownie Home Assistant.
 
 ### Ręcznie
 Skopiuj katalog `custom_components/sinum` do `config/custom_components/` i uruchom ponownie HA.
@@ -93,7 +97,7 @@ Local integration for the **Sinum** smart-home system by **TECH Sterowniki** (TE
 - Correct units and scaling (temperatures ×10, energy in Wh, ...); energy sensors are ready for the Energy dashboard.
 - Live updates over the central unit's WebSocket (`device_state_changed` events), with polling as a fallback; config flow, options, reauth, reconfigure, diagnostics.
 
-**Install:** add this repository to HACS as a custom repository (type *Integration*), install, restart, then add **Sinum** and enter the central unit's IP and an API token created in the Sinum web panel.
+**Install:** on Home Assistant 2026.11+ go to Settings → Marketplace → *Add from link* and enter `https://github.com/eZero-pl/Sinum` (on older versions add it to HACS as a custom repository). Then add **Sinum** under Devices & services and enter the central unit's IP and an API token created in the Sinum web panel.
 
 ## How this project was made
 
