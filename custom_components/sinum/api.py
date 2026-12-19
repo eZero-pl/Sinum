@@ -10,6 +10,7 @@ import json as _json
 import logging
 from collections.abc import Awaitable, Callable
 from typing import Any
+from urllib.parse import urlencode
 
 import aiohttp
 
@@ -203,26 +204,44 @@ class SinumClient:
         await self._request("POST", f"/scenes/{scene_id}/activate", json={})
 
     # -------------------------------------------------------------- realtime
+    # The WebSocket authentication scheme is not documented. These variants are
+    # tried in order; the first one that does not answer "unauthorized" is kept.
+    WS_AUTH_MODES = ("header", "bearer", "query_token", "query_access_token", "message")
+
+    def _ws_connect_args(self, mode: str) -> tuple[str, dict[str, Any]]:
+        url = self.ws_url
+        kwargs: dict[str, Any] = {}
+        if mode == "header":
+            kwargs["headers"] = {"Authorization": self._auth_value or self._token}
+        elif mode == "bearer":
+            kwargs["headers"] = {"Authorization": f"Bearer {self._token}"}
+        elif mode == "query_token":
+            url += "?" + urlencode({"token": self._token})
+        elif mode == "query_access_token":
+            url += "?" + urlencode({"access_token": self._token})
+        return url, kwargs
+
     async def listen(
         self,
         on_message: Callable[[Any], Awaitable[None] | None],
         on_connect: Callable[[], None] | None = None,
+        *,
+        auth_mode: str = "header",
     ) -> None:
         """Connect to the WebSocket and call ``on_message`` for every frame.
 
-        Returns when the connection closes; raises SinumConnectionError on failure.
-        The message format is not documented, so callers should treat frames as
-        hints that something changed.
+        Frames look like ``[{"data": {"type": ..., "details": ..., "payload": ...}}]``.
+        Returns when the connection closes. Raises SinumAuthError when the
+        central unit answers "unauthorized" for this ``auth_mode``.
         """
+        url, kwargs = self._ws_connect_args(auth_mode)
         try:
             async with self._session.ws_connect(
-                self.ws_url,
-                headers=self.auth_header,
-                heartbeat=30,
-                timeout=aiohttp.ClientWSTimeout(ws_close=10),
+                url, heartbeat=30, timeout=aiohttp.ClientWSTimeout(ws_close=10), **kwargs
             ) as ws:
-                if on_connect:
-                    on_connect()
+                if auth_mode == "message":
+                    await ws.send_json({"type": "authorization", "payload": {"token": self._token}})
+                connected = False
                 async for msg in ws:
                     if msg.type == aiohttp.WSMsgType.TEXT:
                         try:
@@ -233,15 +252,33 @@ class SinumClient:
                         payload = msg.data
                     else:
                         break
+                    if "unauthorized" in frame_types(payload):
+                        raise SinumAuthError(f"WebSocket unauthorized ({auth_mode})")
+                    if not connected:
+                        connected = True
+                        if on_connect:
+                            on_connect()
                     result = on_message(payload)
                     if asyncio.iscoroutine(result):
                         await result
         except aiohttp.WSServerHandshakeError as err:
             if err.status in (401, 403):
-                raise SinumAuthError("WebSocket token rejected") from err
+                raise SinumAuthError(f"WebSocket token rejected ({auth_mode})") from err
             raise SinumConnectionError(f"WebSocket handshake failed: {err.status}") from err
         except (TimeoutError, aiohttp.ClientError) as err:
             raise SinumConnectionError(f"WebSocket error: {err}") from err
+
+
+def frame_types(payload: Any) -> set[str]:
+    """Event types in a WebSocket frame (a list of {"data": {"type": ...}})."""
+    items = payload if isinstance(payload, list) else [payload]
+    types: set[str] = set()
+    for item in items:
+        if isinstance(item, dict):
+            data = item.get("data", item)
+            if isinstance(data, dict) and isinstance(data.get("type"), str):
+                types.add(data["type"])
+    return types
 
 
 def _error_text(text: str) -> str:

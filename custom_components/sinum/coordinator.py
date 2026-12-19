@@ -92,6 +92,8 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
         self._poll_count = 0
         self._ws_task: asyncio.Task | None = None
         self.ws_connected = False
+        self.ws_auth_mode: str | None = None
+        self.ws_auth_rejected: list[str] = []
         self.ws_samples: deque[Any] = deque(maxlen=25)  # for diagnostics
 
     # ------------------------------------------------------------ polling
@@ -138,7 +140,7 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             for pclass, items in parents_raw.items():
                 for item in items or []:
                     if isinstance(item, dict) and "id" in item:
-                        data.parents[f"{pclass}:{item['id']}"] = item
+                        data.parents[f"{parent_class(item, pclass)}:{item['id']}"] = item
         elif isinstance(parents_raw, Exception):
             _LOGGER.debug("Parent devices not refreshed: %s", parents_raw)
         if isinstance(rooms, list):
@@ -207,14 +209,35 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
 
     async def _ws_loop(self) -> None:
         delay = WS_RECONNECT_DELAY.total_seconds()
+        modes = list(self.client.WS_AUTH_MODES)
+        if self.ws_auth_mode in modes:  # start with the mode that worked before
+            modes.remove(self.ws_auth_mode)
+            modes.insert(0, self.ws_auth_mode)
+        rejected: set[str] = set()
         while True:
-            try:
-                await self.client.listen(self._on_ws_message, on_connect=self._on_ws_connect)
-                _LOGGER.debug("Sinum WebSocket closed, reconnecting")
-            except SinumAuthError:
-                _LOGGER.warning("Sinum WebSocket rejected the token; falling back to polling")
+            mode = next((m for m in modes if m not in rejected), None)
+            if mode is None:
+                _LOGGER.info(
+                    "Sinum WebSocket does not accept the API token (tried: %s); using polling only",
+                    ", ".join(modes),
+                )
                 self.ws_connected = False
+                self.ws_auth_mode = "unsupported"
                 return
+            try:
+                await self.client.listen(
+                    self._on_ws_message,
+                    on_connect=lambda mode=mode: self._on_ws_connect(mode),
+                    auth_mode=mode,
+                )
+                _LOGGER.debug("Sinum WebSocket closed, reconnecting")
+            except SinumAuthError as err:
+                _LOGGER.debug("%s", err)
+                rejected.add(mode)
+                if mode not in self.ws_auth_rejected:
+                    self.ws_auth_rejected.append(mode)
+                self.ws_connected = False
+                continue  # try the next mode right away
             except SinumConnectionError as err:
                 _LOGGER.debug("Sinum WebSocket unavailable: %s", err)
             except asyncio.CancelledError:
@@ -225,9 +248,11 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             await asyncio.sleep(delay)
 
     @callback
-    def _on_ws_connect(self) -> None:
+    def _on_ws_connect(self, mode: str) -> None:
         self.ws_connected = True
-        _LOGGER.debug("Connected to Sinum WebSocket")
+        if self.ws_auth_mode != mode:
+            _LOGGER.info("Connected to the Sinum WebSocket (authentication: %s)", mode)
+        self.ws_auth_mode = mode
 
     async def _on_ws_message(self, payload: Any) -> None:
         """Apply device objects found in the frame, otherwise refresh soon.
@@ -241,6 +266,15 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             applied |= self._apply_device_update(candidate)
         if not applied:
             await self.async_request_refresh()
+
+
+def parent_class(item: dict[str, Any], fallback: str) -> str:
+    """'wtp_parent_device' / 'alarm_system_parent' -> device class ('wtp', 'alarm_system')."""
+    cls = str(item.get("class") or fallback)
+    for suffix in ("_parent_device", "_parent"):
+        if cls.endswith(suffix):
+            return cls[: -len(suffix)]
+    return cls
 
 
 def _iter_device_objects(payload: Any, depth: int = 0):

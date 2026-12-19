@@ -12,6 +12,10 @@ from .coordinator import SinumCoordinator
 from .mapping import EntityPlan, humanize
 from .model import SinumDevice
 
+# Modules built into the central unit: shown directly under the central unit,
+# their parent-device entry is not registered separately (it is the same module).
+HUB_CHILD_CLASSES = {"system_module"}
+
 
 def hub_identifier(coordinator: SinumCoordinator) -> tuple[str, str]:
     return (DOMAIN, coordinator.data.uid or coordinator.config_entry.entry_id)
@@ -52,16 +56,19 @@ class SinumEntity(CoordinatorEntity[SinumCoordinator]):
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
 
         parent_key = f"{device.device_class}:{device.parent_id}" if device.parent_id else None
-        via = (
-            parent_identifier(coordinator, parent_key)
-            if parent_key and parent_key in coordinator.data.parents
-            else hub_identifier(coordinator)
-        )
+        parent = coordinator.data.parents.get(parent_key) if parent_key else None
+        if parent and device.device_class not in HUB_CHILD_CLASSES:
+            via = parent_identifier(coordinator, parent_key)
+        else:
+            via = hub_identifier(coordinator)
+        model = model_name(device)
+        if parent and parent.get("model"):
+            model = f"{parent['model']} · {model}"
         info = DeviceInfo(
             identifiers={device_identifier(coordinator, device_key)},
             name=device.name,
-            manufacturer=MANUFACTURER,
-            model=model_name(device),
+            manufacturer=(parent or {}).get("firm") or MANUFACTURER,
+            model=model,
             via_device=via,
         )
         if sw := device.data.get("software_version"):

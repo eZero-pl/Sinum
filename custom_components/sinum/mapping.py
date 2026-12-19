@@ -60,7 +60,7 @@ MAIN_KEY: dict[str, str] = {
     "humidity_sensor": "humidity",
     "pressure_sensor": "pressure",
     "co2_sensor": "co2",
-    "light_sensor": "light_intensity",
+    "light_sensor": "illuminance",
     "moisture_sensor": "moisture",
     "analog_input": "value",
     "opening_sensor": "open",
@@ -157,6 +157,9 @@ def primary_platform(device: SinumDevice) -> str | None:
     if dtype == "wicket":
         return "lock"
     if dtype in CLIMATE_TYPES and device.has("target_temperature"):
+        # A regulator driven by a virtual thermostat is represented by that thermostat.
+        if "managed_by_thermostat" in device.labels:
+            return None
         return "climate"
     if dtype == "alarm_zone":
         return "alarm_control_panel"
@@ -167,7 +170,23 @@ def primary_platform(device: SinumDevice) -> str | None:
     return None
 
 
+def is_internal_module(device: SinumDevice) -> bool:
+    """Transceivers built into the central unit (WTP, SBUS, Modbus, TechRS...)."""
+    return device.device_class == "system_module" and device.type.endswith("_transceiver")
+
+
 def plan_entities(device: SinumDevice, *, config_entities: bool = True) -> list[EntityPlan]:
+    plans = _plan_entities(device, config_entities=config_entities)
+    if is_internal_module(device):
+        for plan in plans:
+            if plan.category is None:
+                plan.category = "diagnostic"
+            if plan.platform != "binary_sensor":
+                plan.enabled_default = False
+    return plans
+
+
+def _plan_entities(device: SinumDevice, *, config_entities: bool = True) -> list[EntityPlan]:
     plans: list[EntityPlan] = []
     consumed: set[str] = set()
 

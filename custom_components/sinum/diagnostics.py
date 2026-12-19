@@ -24,6 +24,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SinumCo
             "catalog_api_version": coordinator.catalog.api_version,
             "info": data.info,
             "websocket_connected": coordinator.ws_connected,
+            "websocket_auth_mode": coordinator.ws_auth_mode,
+            "websocket_auth_rejected": coordinator.ws_auth_rejected,
             "websocket_samples": list(coordinator.ws_samples),
             "unknown_types": sorted(
                 {f"{d.device_class}/{d.type}/{d.variant}" for d in data.devices.values()

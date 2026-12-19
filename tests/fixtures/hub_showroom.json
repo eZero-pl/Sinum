@@ -1,0 +1,1524 @@
+{
+ "info": {
+  "api": "1.4",
+  "device_type": "sinum_short_standard",
+  "firm": "tech",
+  "id_reg": "EU",
+  "labels": [
+   "ai",
+   "video"
+  ],
+  "locale": {
+   "region": "eu"
+  },
+  "name": "sinum",
+  "time": "2026-12-19T11:09:25.852894514+02:00",
+  "timezone": "Europe/Warsaw",
+  "uid": "0xreal-uid",
+  "uptime": 2327334,
+  "version": "1.25.1"
+ },
+ "devices": {
+  "wtp": [
+   {
+    "backlight_active_color": "#ffffff",
+    "backlight_brightness": 0,
+    "backlight_idle_color": "#0000ff",
+    "backlight_mode": "auto",
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 2,
+    "inverted": false,
+    "labels": [
+     "no_output_mode_support",
+     "has_backlight"
+    ],
+    "messages": [],
+    "name": "Biuro Sufit",
+    "no_output_mode": false,
+    "parent_id": 2,
+    "purpose": "light",
+    "room_id": null,
+    "signal": 85,
+    "software_version": "WS-03 v1.3.1",
+    "state": true,
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "time_since_state_change": 1234,
+    "timeout": 5,
+    "timeout_enabled": false,
+    "type": "relay",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "light",
+    "work_mode": "standard"
+   },
+   {
+    "backlight_active_color": "#ffffff",
+    "backlight_brightness": 0,
+    "backlight_idle_color": "#0000ff",
+    "backlight_mode": "auto",
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 3,
+    "inverted": false,
+    "labels": [
+     "no_output_mode_support",
+     "has_backlight"
+    ],
+    "messages": [],
+    "name": "Przekaźnik 2",
+    "no_output_mode": false,
+    "parent_id": 2,
+    "purpose": "light",
+    "room_id": null,
+    "signal": 85,
+    "software_version": "WS-03 v1.3.1",
+    "state": true,
+    "status": "online",
+    "sub_id": 2,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "time_since_state_change": 505486,
+    "timeout": 5,
+    "timeout_enabled": false,
+    "type": "relay",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "light",
+    "work_mode": "standard"
+   },
+   {
+    "backlight_active_color": "#ffffff",
+    "backlight_brightness": 0,
+    "backlight_idle_color": "#0000ff",
+    "backlight_mode": "auto",
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 4,
+    "inverted": false,
+    "labels": [
+     "no_output_mode_support",
+     "has_backlight"
+    ],
+    "messages": [],
+    "name": "Przekaźnik 3",
+    "no_output_mode": false,
+    "parent_id": 2,
+    "purpose": "light",
+    "room_id": null,
+    "signal": 85,
+    "software_version": "WS-03 v1.3.1",
+    "state": false,
+    "status": "online",
+    "sub_id": 3,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "time_since_state_change": 92152,
+    "timeout": 5,
+    "timeout_enabled": false,
+    "type": "relay",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "light",
+    "work_mode": "standard"
+   },
+   {
+    "ambient_light_intensity": 0,
+    "backlight_active_color": "#ffffff",
+    "backlight_brightness": 0,
+    "backlight_idle_color": "#0000ff",
+    "backlight_mode": "auto",
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 8,
+    "inverted": false,
+    "labels": [
+     "no_output_mode_support",
+     "relay_startup_state_support",
+     "has_backlight_brightness_sensor",
+     "has_backlight"
+    ],
+    "messages": [],
+    "name": "Reklama",
+    "no_output_mode": false,
+    "parent_id": 4,
+    "purpose": "light",
+    "room_id": null,
+    "signal": 67,
+    "software_version": "FS-02 v2.4.4",
+    "startup_state": "off",
+    "state": true,
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "time_since_state_change": 3680,
+    "timeout": 5,
+    "timeout_enabled": false,
+    "type": "relay",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "light",
+    "work_mode": "standard"
+   },
+   {
+    "ambient_light_intensity": 0,
+    "backlight_active_color": "#ffffff",
+    "backlight_brightness": 0,
+    "backlight_idle_color": "#0000ff",
+    "backlight_mode": "auto",
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 9,
+    "inverted": false,
+    "labels": [
+     "no_output_mode_support",
+     "relay_startup_state_support",
+     "has_backlight_brightness_sensor",
+     "has_backlight"
+    ],
+    "messages": [],
+    "name": "Przekaźnik 5",
+    "no_output_mode": false,
+    "parent_id": 4,
+    "purpose": "light",
+    "room_id": null,
+    "signal": 67,
+    "software_version": "FS-02 v2.4.4",
+    "startup_state": "off",
+    "state": false,
+    "status": "online",
+    "sub_id": 2,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "time_since_state_change": 2349743,
+    "timeout": 5,
+    "timeout_enabled": false,
+    "type": "relay",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "light",
+    "work_mode": "standard"
+   },
+   {
+    "action": "",
+    "buttons_count": 2,
+    "buzzer": "unsupported",
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 10,
+    "labels": [
+     "single_click_mode_support"
+    ],
+    "messages": [],
+    "name": "Przycisk 1",
+    "parent_id": 4,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 67,
+    "single_click_mode": true,
+    "software_version": "FS-02 v2.4.4",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "button",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "wtp",
+    "color": "#0072c3",
+    "confirm_time_mode": true,
+    "delayed_actions": [],
+    "icon": "",
+    "id": 5,
+    "keylock": "off",
+    "labels": [
+     "has_keylock",
+     "has_system_mode",
+     "managed_by_thermostat"
+    ],
+    "messages": [],
+    "mode_mutable": true,
+    "name": "Regulator temperatury 1",
+    "parent_id": 3,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 75,
+    "software_version": "R-8s+z v1.0.16",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [
+     {
+      "name": "target_temperature_maximum",
+      "supervisor": {
+       "class": "virtual",
+       "id": 1
+      }
+     },
+     {
+      "name": "target_temperature_minimum",
+      "supervisor": {
+       "class": "virtual",
+       "id": 1
+      }
+     },
+     {
+      "name": "target_temperature_reached",
+      "supervisor": {
+       "class": "virtual",
+       "id": 1
+      }
+     }
+    ],
+    "supervisors": [
+     {
+      "class": "virtual",
+      "id": 1,
+      "responsibility": "temperature_regulator"
+     }
+    ],
+    "supported_temperature_units": [
+     "celsius"
+    ],
+    "system_mode": "heating",
+    "tags": [],
+    "target_temperature": 215,
+    "target_temperature_maximum": 350,
+    "target_temperature_minimum": 50,
+    "target_temperature_mode": {
+     "current": "constant",
+     "remaining_time": 0
+    },
+    "target_temperature_reached": true,
+    "type": "temperature_regulator",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "humidity": 354,
+    "icon": "",
+    "id": 6,
+    "labels": [],
+    "messages": [],
+    "name": "Czujnik wilgotności 1",
+    "parent_id": 3,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 75,
+    "software_version": "R-8s+z v1.0.16",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [
+     {
+      "class": "virtual",
+      "id": 1,
+      "responsibility": "humidity_sensor"
+     }
+    ],
+    "tags": [],
+    "type": "humidity_sensor",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "calibration": 0,
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 7,
+    "labels": [],
+    "messages": [],
+    "name": "Czujnik temperatury 1",
+    "parent_id": 3,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 75,
+    "software_version": "R-8s+z v1.0.16",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [
+     {
+      "class": "virtual",
+      "id": 1,
+      "responsibility": "room_temperature_sensor"
+     }
+    ],
+    "supported_temperature_units": [
+     "celsius"
+    ],
+    "tags": [],
+    "temperature": 228,
+    "type": "temperature_sensor",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "battery": 100,
+    "blind_duration": 10,
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "enabled": true,
+    "icon": "",
+    "id": 11,
+    "labels": [
+     "battery_powered"
+    ],
+    "messages": [],
+    "motion_detected": false,
+    "name": "Czujnik ruchu 1",
+    "parent_id": 5,
+    "pulses_threshold": 1,
+    "pulses_window": 2,
+    "purpose": "general",
+    "room_id": null,
+    "sensor_type": "pir",
+    "signal": 65,
+    "software_version": "CR-01 v1.1.0",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "time_since_motion": 5099,
+    "type": "motion_sensor",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "battery": 100,
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "humidity": 429,
+    "icon": "",
+    "id": 13,
+    "labels": [
+     "battery_powered"
+    ],
+    "messages": [],
+    "name": "Czujnik wilgotności 2",
+    "parent_id": 5,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 65,
+    "software_version": "CR-01 v1.1.0",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "humidity_sensor",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "battery": 100,
+    "calibration": 0,
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 12,
+    "labels": [
+     "battery_powered"
+    ],
+    "messages": [],
+    "name": "Czujnik temperatury 2",
+    "parent_id": 5,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 65,
+    "software_version": "CR-01 v1.1.0",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "supported_temperature_units": [
+     "celsius"
+    ],
+    "tags": [],
+    "temperature": 195,
+    "type": "temperature_sensor",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "battery": 100,
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 14,
+    "illuminance": 25,
+    "labels": [
+     "battery_powered"
+    ],
+    "messages": [],
+    "name": "Czujnik światła 1",
+    "parent_id": 5,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 65,
+    "software_version": "CR-01 v1.1.0",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "light_sensor",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "battery": 53,
+    "class": "wtp",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 1,
+    "labels": [
+     "battery_powered",
+     "calibration_support",
+     "managed_by_thermostat"
+    ],
+    "messages": [],
+    "name": "Radiator Actuator 1",
+    "opening": 1,
+    "opening_maximum": 100,
+    "opening_minimum": 1,
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "signal": 61,
+    "software_version": "G-X v3.4.4",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [
+     {
+      "name": "emergency_opening",
+      "supervisor": {
+       "class": "virtual",
+       "id": 1
+      }
+     },
+     {
+      "name": "opening",
+      "supervisor": {
+       "class": "virtual",
+       "id": 1
+      }
+     }
+    ],
+    "supervisors": [
+     {
+      "class": "virtual",
+      "id": 1,
+      "responsibility": "radiator_actuators"
+     }
+    ],
+    "tags": [],
+    "type": "radiator_actuator",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   }
+  ],
+  "virtual": [
+   {
+    "ai_features": {
+     "cooling_model": "comfort",
+     "cooling_prediction": {
+      "restrain_reason": "none",
+      "result": "unavailable"
+     },
+     "enabled": false,
+     "heating_model": "comfort",
+     "heating_prediction": {
+      "restrain_reason": "none",
+      "result": "unavailable"
+     }
+    },
+    "antifrost_protection": false,
+    "antifrost_protection_temperature": 60,
+    "associations": {
+     "cooling_relays": [],
+     "floor_temperature_sensor": {
+      "class": "",
+      "id": 0
+     },
+     "heating_relays": [],
+     "humidity_sensor": {
+      "class": "wtp",
+      "id": 6
+     },
+     "ir_heaters": [],
+     "opening_sensors": [],
+     "radiator_actuators": [
+      {
+       "class": "wtp",
+       "id": 1
+      }
+     ],
+     "relays": [],
+     "room_temperature_sensor": {
+      "class": "wtp",
+      "id": 7
+     },
+     "supply_temperature_sensor": {
+      "class": "",
+      "id": 0
+     },
+     "temperature_regulator": {
+      "class": "wtp",
+      "id": 5
+     },
+     "two_state_input_sensors": []
+    },
+    "class": "virtual",
+    "color": "#0072c3",
+    "confirm_time_mode": true,
+    "cooling_control": {
+     "dew_point_control": {
+      "enabled": true,
+      "hysteresis": 5,
+      "offset": 30
+     },
+     "maximum_humidity": 900
+    },
+    "delayed_actions": [],
+    "dew_point": 67,
+    "floor_control": {
+     "condition": "optimal",
+     "enabled": false,
+     "hysteresis": 2,
+     "lower_target_temperature": 50,
+     "upper_target_temperature": 400
+    },
+    "floor_dew_point": null,
+    "floor_temperature": 0,
+    "humidity": 354,
+    "hysteresis": 2,
+    "icon": "",
+    "id": 1,
+    "is_window_open": false,
+    "labels": [
+     "in_room",
+     "has_schedule"
+    ],
+    "messages": [],
+    "mode": "heating",
+    "mode_mutable": true,
+    "name": "Biuro",
+    "opening_sensors_close_delay": 0,
+    "opening_sensors_delay": 0,
+    "overheat_protection": {
+     "active": false,
+     "enabled": false,
+     "range": 30
+    },
+    "parent_id": null,
+    "purpose": "general",
+    "radiator_control": {
+     "emergency_opening": 50,
+     "use_for_cooling": false,
+     "use_for_heating": true
+    },
+    "room_id": 2,
+    "schedule_id": 1,
+    "schedules": [
+     1
+    ],
+    "sigma_control": {
+     "enabled": true,
+     "opening_factor": 0,
+     "range": 10
+    },
+    "state": false,
+    "status": "online",
+    "supervised_properties": [],
+    "supervisors": [
+     {
+      "class": "schedule",
+      "id": 1,
+      "responsibility": "thermostats"
+     }
+    ],
+    "tags": [],
+    "target_temperature": 215,
+    "target_temperature_cooling": 210,
+    "target_temperature_cooling_maximum": 350,
+    "target_temperature_cooling_minimum": 50,
+    "target_temperature_heating": 215,
+    "target_temperature_heating_maximum": 350,
+    "target_temperature_heating_minimum": 50,
+    "target_temperature_maximum": 350,
+    "target_temperature_minimum": 50,
+    "target_temperature_mode": {
+     "current": "constant",
+     "previous": "schedule",
+     "remaining_time": 0
+    },
+    "temperature": 228,
+    "type": "thermostat",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "thermostat"
+   }
+  ],
+  "system_module": [
+   {
+    "class": "system_module",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "enabled": true,
+    "icon": "",
+    "id": 3,
+    "labels": [
+     "modbus_slave_support"
+    ],
+    "latest_link_latency": 1,
+    "link_latency": 2,
+    "messages": [],
+    "name": "Modbus Transceiver",
+    "parent_id": 3,
+    "purpose": "general",
+    "room_id": null,
+    "slave_config": {
+     "baud_rate": 9600,
+     "parity": "none",
+     "stop_bits": "one"
+    },
+    "slave_mode": false,
+    "software_version": "uarthost v1.25.1",
+    "status": "online",
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "transceiver_address": 1234,
+    "type": "modbus_transceiver",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "system_module",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "enabled": true,
+    "icon": "",
+    "id": 1,
+    "labels": [
+     "diagnostic_support"
+    ],
+    "latest_link_latency": 3,
+    "link_latency": 3,
+    "messages": [],
+    "name": "WTP Transceiver",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "S-F730 MCU FW v1.8.1",
+    "status": "online",
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "transceiver_address": 1201114773,
+    "type": "wtp_transceiver",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "system_module",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "enabled": true,
+    "icon": "",
+    "id": 2,
+    "labels": [
+     "diagnostic_support"
+    ],
+    "latest_link_latency": 3,
+    "link_latency": 3,
+    "messages": [],
+    "name": "SBUS Transceiver",
+    "parent_id": 2,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "S-F730 MCU FW v1.8.1",
+    "status": "online",
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "transceiver_address": 3093852522,
+    "type": "sbus_transceiver",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "system_module",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "emodul": {
+     "registration": {
+      "code": "00000",
+      "status": "inactive"
+     }
+    },
+    "enabled": true,
+    "icon": "",
+    "id": 4,
+    "labels": [],
+    "latest_link_latency": 1,
+    "link_latency": 1,
+    "messages": [],
+    "name": "TechRS Transceiver",
+    "parent_id": 4,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "uarthost v1.25.1",
+    "status": "online",
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "transceiver_address": 305419896,
+    "type": "techrs_transceiver",
+    "variant": "generic",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   }
+  ],
+  "alarm_system": [
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 1,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "PIR Sala",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 2,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "PIR Biuro",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 2,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 3,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "TMP Bell",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 3,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 4,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "Otwarcie",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 4,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 5,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "Napad",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 5,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 6,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "Drzwi",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 113,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 7,
+    "inverted": false,
+    "labels": [],
+    "messages": [],
+    "name": "Dzwonek",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 114,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_input_sensor",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "not_set"
+   },
+   {
+    "armed": false,
+    "associations": {
+     "inputs": [
+      {
+       "class": "alarm_system",
+       "id": 1
+      },
+      {
+       "class": "alarm_system",
+       "id": 2
+      },
+      {
+       "class": "alarm_system",
+       "id": 3
+      },
+      {
+       "class": "alarm_system",
+       "id": 4
+      },
+      {
+       "class": "alarm_system",
+       "id": 5
+      },
+      {
+       "class": "alarm_system",
+       "id": 6
+      },
+      {
+       "class": "alarm_system",
+       "id": 7
+      }
+     ]
+    },
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 8,
+    "labels": [],
+    "messages": [],
+    "name": "Strefa  1",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "alarm_zone",
+    "variant": "satel",
+    "violated": false,
+    "visible": true,
+    "voice_assistant_device_type": "not_set",
+    "zone_status": "disarmed"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 9,
+    "labels": [
+     "managed_by_alarm_central"
+    ],
+    "messages": [],
+    "name": "SA",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 1,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_output",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "two_state_switch"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 10,
+    "labels": [
+     "managed_by_alarm_central"
+    ],
+    "messages": [],
+    "name": "SO",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": false,
+    "status": "online",
+    "sub_id": 2,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_output",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "two_state_switch"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 11,
+    "labels": [
+     "managed_by_alarm_central"
+    ],
+    "messages": [],
+    "name": "Zasilanie",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": true,
+    "status": "online",
+    "sub_id": 3,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_output",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "two_state_switch"
+   },
+   {
+    "class": "alarm_system",
+    "color": "#0072c3",
+    "delayed_actions": [],
+    "icon": "",
+    "id": 12,
+    "labels": [
+     "managed_by_alarm_central"
+    ],
+    "messages": [],
+    "name": "Zasilanie elmes",
+    "parent_id": 1,
+    "purpose": "general",
+    "room_id": null,
+    "software_version": "",
+    "state": true,
+    "status": "online",
+    "sub_id": 4,
+    "supervised_properties": [],
+    "supervisors": [],
+    "tags": [],
+    "type": "two_state_output",
+    "variant": "satel",
+    "visible": true,
+    "voice_assistant_device_type": "two_state_switch"
+   }
+  ]
+ },
+ "parents": {
+  "alarm_system": [
+   {
+    "class": "alarm_system_parent",
+    "devices": [],
+    "firm": "Satel",
+    "has_messages": false,
+    "id": 1,
+    "labels": [],
+    "model": "INTEGRA-128",
+    "module_version": "v2.13",
+    "name": "Satel System",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "satel_alarm_system",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "INTEGRA-128 v1.25"
+   }
+  ],
+  "system_module": [
+   {
+    "class": "system_module_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 3,
+    "labels": [],
+    "model": "uarthost",
+    "name": "Modbus Transceiver",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "uarthost v1.25.1"
+   },
+   {
+    "class": "system_module_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 1,
+    "labels": [],
+    "model": "S-F730 MCU FW",
+    "name": "WTP Transceiver",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "S-F730 MCU FW v1.8.1"
+   },
+   {
+    "class": "system_module_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 2,
+    "labels": [],
+    "model": "S-F730 MCU FW",
+    "name": "SBUS Transceiver",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "S-F730 MCU FW v1.8.1"
+   },
+   {
+    "class": "system_module_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 4,
+    "labels": [],
+    "model": "uarthost",
+    "name": "TechRS Transceiver",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "uarthost v1.25.1"
+   }
+  ],
+  "wtp": [
+   {
+    "battery": 53,
+    "class": "wtp_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 1,
+    "labels": [
+     "battery_powered"
+    ],
+    "model": "G-X",
+    "name": "Siłownik elektryczny",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "G-X v3.4.4"
+   },
+   {
+    "class": "wtp_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 2,
+    "labels": [],
+    "model": "WS-03",
+    "name": "Włącznik",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "WS-03 v1.3.1"
+   },
+   {
+    "class": "wtp_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 3,
+    "labels": [],
+    "model": "R-8s+z",
+    "name": "Regulator temperatury",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "R-8s+z v1.0.16"
+   },
+   {
+    "class": "wtp_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 4,
+    "labels": [],
+    "model": "FS-02",
+    "name": "Włącznik Reklama",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "FS-02 v2.4.4"
+   },
+   {
+    "battery": 100,
+    "class": "wtp_parent_device",
+    "devices": [],
+    "firm": "TECH",
+    "has_messages": false,
+    "id": 5,
+    "labels": [
+     "battery_powered"
+    ],
+    "model": "CR-01",
+    "name": "Czujnik ruchu",
+    "software_status": "up_to_date",
+    "status": "online",
+    "type": "generic",
+    "update_details": {
+     "available_version": "",
+     "progress": null
+    },
+    "version": "CR-01 v1.1.0"
+   }
+  ]
+ },
+ "rooms": [
+  {
+   "climate_control_status": {
+    "issues": [
+     "climate_control_unavailable"
+    ],
+    "skipped": []
+   },
+   "color": "blue",
+   "devices": [],
+   "floor_id": null,
+   "has_error": false,
+   "has_warning": false,
+   "heating_configuration_finished": false,
+   "icon": "clapper",
+   "id": 1,
+   "is_cooling": false,
+   "is_heating": false,
+   "is_light_on": false,
+   "is_window_open": false,
+   "labels": [],
+   "name": "Showroom",
+   "scenes": [],
+   "visible_status_icons": [
+    "temperature",
+    "heating",
+    "window"
+   ]
+  },
+  {
+   "climate_control_status": {
+    "issues": [],
+    "skipped": []
+   },
+   "color": "blue",
+   "devices": [
+    {
+     "class": "virtual",
+     "id": 1
+    }
+   ],
+   "floor_id": null,
+   "has_error": false,
+   "has_warning": false,
+   "heating_configuration_finished": false,
+   "icon": "computer",
+   "id": 2,
+   "is_cooling": false,
+   "is_heating": false,
+   "is_light_on": false,
+   "is_window_open": false,
+   "labels": [],
+   "name": "Biuro",
+   "scenes": [],
+   "visible_status_icons": [
+    "temperature",
+    "heating",
+    "window"
+   ]
+  },
+  {
+   "climate_control_status": {
+    "issues": [
+     "climate_control_unavailable"
+    ],
+    "skipped": []
+   },
+   "color": "blue",
+   "devices": [],
+   "floor_id": null,
+   "has_error": false,
+   "has_warning": false,
+   "heating_configuration_finished": false,
+   "icon": "toilet",
+   "id": 3,
+   "is_cooling": false,
+   "is_heating": false,
+   "is_light_on": false,
+   "is_window_open": false,
+   "labels": [],
+   "name": "Łazienka",
+   "scenes": [],
+   "visible_status_icons": [
+    "temperature",
+    "heating",
+    "window"
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "ban_reason": "",
+   "banned": false,
+   "delayed_actions": [],
+   "dir_id": 1,
+   "enabled": true,
+   "error_counter": 0,
+   "icon": "",
+   "id": 1,
+   "labels": [],
+   "max_errors": 3,
+   "max_execution_time": 15,
+   "name": "wlacz_swiatlo_wc",
+   "room_id": null,
+   "tags": [],
+   "type": "code"
+  },
+  {
+   "ban_reason": "",
+   "banned": false,
+   "delayed_actions": [],
+   "dir_id": 1,
+   "enabled": true,
+   "error_counter": 0,
+   "icon": "",
+   "id": 2,
+   "labels": [],
+   "max_errors": 3,
+   "max_execution_time": 15,
+   "name": "wylacz_swiatlo_wc",
+   "room_id": null,
+   "tags": [],
+   "type": "code"
+  },
+  {
+   "ban_reason": "",
+   "banned": false,
+   "delayed_actions": [],
+   "dir_id": 1,
+   "enabled": true,
+   "error_counter": 0,
+   "icon": "",
+   "id": 3,
+   "labels": [],
+   "max_errors": 3,
+   "max_execution_time": 15,
+   "name": "rozjasnij_wc",
+   "room_id": null,
+   "tags": [],
+   "type": "code"
+  },
+  {
+   "ban_reason": "",
+   "banned": false,
+   "delayed_actions": [],
+   "dir_id": 1,
+   "enabled": true,
+   "error_counter": 0,
+   "icon": "",
+   "id": 4,
+   "labels": [],
+   "max_errors": 3,
+   "max_execution_time": 15,
+   "name": "sciemnij_wc",
+   "room_id": null,
+   "tags": [],
+   "type": "code"
+  }
+ ]
+}

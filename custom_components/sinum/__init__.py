@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, Supp
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -18,13 +19,16 @@ from .const import (
     ATTR_COMMAND,
     ATTR_PROPERTY,
     ATTR_VALUE,
+    CONF_CREATE_CONFIG_ENTITIES,
+    DEFAULT_CREATE_CONFIG_ENTITIES,
     DOMAIN,
     MANUFACTURER,
     SERVICE_SEND_COMMAND,
     SERVICE_SET_PROPERTY,
 )
 from .coordinator import SinumConfigEntry, SinumCoordinator
-from .entity import hub_identifier, parent_identifier
+from .entity import HUB_CHILD_CLASSES, device_identifier, hub_identifier, parent_identifier
+from .mapping import plan_entities
 from .model import Catalog
 
 _LOGGER = logging.getLogger(__name__)
@@ -128,6 +132,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SinumConfigEntry) -> boo
     _register_devices(hass, entry, coordinator)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _remove_stale(hass, entry, coordinator)
     coordinator.async_start_websocket()
     entry.async_on_unload(entry.add_update_listener(_async_reload))
 
@@ -168,6 +173,8 @@ def _register_devices(hass: HomeAssistant, entry: SinumConfigEntry, coordinator:
         configuration_url=coordinator.client.base_url,
     )
     for key, parent in coordinator.data.parents.items():
+        if key.split(":", 1)[0] in HUB_CHILD_CLASSES:
+            continue
         dev_reg.async_get_or_create(
             config_entry_id=entry.entry_id,
             identifiers={parent_identifier(coordinator, key)},
@@ -177,6 +184,33 @@ def _register_devices(hass: HomeAssistant, entry: SinumConfigEntry, coordinator:
             sw_version=parent.get("version"),
             via_device=hub_identifier(coordinator),
         )
+
+
+def _remove_stale(hass: HomeAssistant, entry: SinumConfigEntry, coordinator: SinumCoordinator) -> None:
+    """Drop entities and devices this version no longer creates (or that were deleted on the hub)."""
+    config = entry.options.get(CONF_CREATE_CONFIG_ENTITIES, DEFAULT_CREATE_CONFIG_ENTITIES)
+    uid = coordinator.data.uid
+    expected = {f"{uid}_scene_{scene_id}" for scene_id in coordinator.data.scenes}
+    devices = {hub_identifier(coordinator)}
+    for key in coordinator.data.parents:
+        if key.split(":", 1)[0] not in HUB_CHILD_CLASSES:
+            devices.add(parent_identifier(coordinator, key))
+    for key, device in coordinator.data.devices.items():
+        devices.add(device_identifier(coordinator, key))
+        for plan in plan_entities(device, config_entities=config):
+            expected.add(f"{uid}_{key}" if plan.key == "_primary" else f"{uid}_{key}_{plan.key}")
+
+    ent_reg = er.async_get(hass)
+    for ent in er.async_entries_for_config_entry(ent_reg, entry.entry_id):
+        if ent.unique_id not in expected:
+            _LOGGER.debug("Removing stale entity %s", ent.entity_id)
+            ent_reg.async_remove(ent.entity_id)
+
+    dev_reg = dr.async_get(hass)
+    for dev in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
+        if not dev.identifiers & devices:
+            _LOGGER.debug("Removing stale device %s", dev.name)
+            dev_reg.async_update_device(dev.id, remove_config_entry_id=entry.entry_id)
 
 
 async def async_remove_config_entry_device(
