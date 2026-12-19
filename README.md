@@ -23,7 +23,7 @@ Integracja obejmuje **wszystkie typy urządzeń** opisane w dokumentacji API Sin
 | Ściemniacze, sterowniki RGB, integratory RGB | `light`: jasność, kolor, barwa bieli, czas przejścia |
 | Sterowniki rolet, integratory rolet, bramy | `cover`: pozycja, lamele, brama |
 | Furtka (elektrozaczep) | `lock` |
-| Strefy alarmowe (Satel, alarm wirtualny) | `alarm_control_panel`: uzbrajanie i rozbrajanie PIN-em |
+| Wirtualny system alarmowy Sinum | `alarm_control_panel`: uzbrajanie i rozbrajanie PIN-em |
 | Przyciski ścienne | `event`: kliknięcia i przytrzymania |
 | Kamery | `camera` (snapshot) |
 | Sceny | `button` |
@@ -61,6 +61,7 @@ Urządzenia trafiają do pomieszczeń zgodnie z pokojami z Sinum, a moduły fizy
 - **Interwał odpytywania**: 5–300 s, domyślnie 15 s.
 - **WebSocket**: natychmiastowe aktualizacje, domyślnie włączony.
 - **Encje konfiguracyjne**: ustawienia urządzeń jako `number`/`select`/`switch`. Są tworzone wyłączone, więc włączasz tylko te, których potrzebujesz.
+- **Import alarmu Satel**: domyślnie wyłączony. Centralę Satel podłącz do HA bezpośrednio wbudowaną integracją [Satel Integra](https://www.home-assistant.io/integrations/satel_integra/). Bez pośrednika jest szybciej i pewniej. Wirtualny alarm Sinum jest importowany zawsze.
 
 ### Usługi dla zaawansowanych
 - `sinum.send_command`: dowolna komenda z API, np. `partial_open` dla bramy. Wartość podajesz w surowych jednostkach API.

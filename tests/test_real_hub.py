@@ -11,7 +11,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sinum.api import SinumAuthError, SinumClient, frame_types
-from custom_components.sinum.const import CONF_USE_WEBSOCKET, DOMAIN
+from custom_components.sinum.const import CONF_IMPORT_SATEL, CONF_USE_WEBSOCKET, DOMAIN
 
 from .conftest import BASE, FIXTURES, HOST, TOKEN
 
@@ -65,8 +65,9 @@ async def test_showroom_entities(hass, aioclient_mock):
     # light sensor main reading
     lux = hass.states.get(_eid(hass, "sensor", f"{UID}_wtp:14_illuminance"))
     assert lux.state == "25" and lux.attributes["unit_of_measurement"] == "lx"
-    # Satel zone
-    assert hass.states.get(_eid(hass, "alarm_control_panel", f"{UID}_alarm_system:8")).state == "disarmed"
+    # Satel devices are skipped by default (Home Assistant has its own Satel integration)
+    assert _eid(hass, "alarm_control_panel", f"{UID}_alarm_system:8") is None
+    assert _eid(hass, "binary_sensor", f"{UID}_alarm_system:1_state") is None
     # Lua scenes
     assert _eid(hass, "button", f"{UID}_scene_1")
 
@@ -80,8 +81,7 @@ async def test_showroom_devices(hass, aioclient_mock):
     relay = dev_reg.async_get_device(identifiers={(DOMAIN, f"{UID}_wtp:2")})
     assert relay.via_device_id == switch.id
     assert relay.model.startswith("WS-03")
-    satel = dev_reg.async_get_device(identifiers={(DOMAIN, f"{UID}_parent_alarm_system:1")})
-    assert satel.manufacturer == "Satel" and satel.model == "INTEGRA-128"
+    assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{UID}_parent_alarm_system:1")}) is None
     # transceivers built into the central unit: one device each, directly under the hub
     assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{UID}_parent_system_module:1")}) is None
     wtp_tr = dev_reg.async_get_device(identifiers={(DOMAIN, f"{UID}_system_module:1")})
@@ -207,3 +207,30 @@ async def test_ws_unknown_device_triggers_refresh(hass, aioclient_mock):
             [{"data": {"details": "", "payload": {"city_name": "Wołomin"}, "type": "weather_changed"}}]
         )
     assert refresh.await_count == 1
+
+
+async def test_satel_import_option(hass, aioclient_mock):
+    await _setup(hass, aioclient_mock, _entry(**{CONF_IMPORT_SATEL: True}))
+    assert hass.states.get(_eid(hass, "alarm_control_panel", f"{UID}_alarm_system:8")).state == "disarmed"
+    satel = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, f"{UID}_parent_alarm_system:1")})
+    assert satel.manufacturer == "Satel" and satel.model == "INTEGRA-128"
+
+
+async def test_satel_ws_events_do_not_refresh(hass, aioclient_mock):
+    await _setup(hass, aioclient_mock)
+    coordinator = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    with patch.object(coordinator, "async_request_refresh", AsyncMock()) as refresh:
+        await coordinator._on_ws_message(
+            [{"data": {"details": "state", "payload": {"class": "alarm_system", "id": 1, "state": True},
+                       "type": "device_state_changed"}}]
+        )
+    refresh.assert_not_awaited()
+
+
+async def test_existing_satel_entities_removed_when_disabled(hass, aioclient_mock):
+    entry = _entry()
+    entry.add_to_hass(hass)
+    ent_reg = er.async_get(hass)
+    old = ent_reg.async_get_or_create("alarm_control_panel", DOMAIN, f"{UID}_alarm_system:8", config_entry=entry)
+    await _setup(hass, aioclient_mock, entry)
+    assert ent_reg.async_get(old.entity_id) is None

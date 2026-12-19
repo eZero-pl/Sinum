@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sinum.const import CONF_USE_WEBSOCKET, DOMAIN
+from custom_components.sinum.const import CONF_IMPORT_SATEL, CONF_USE_WEBSOCKET, DOMAIN
 
 HOST = "192.168.1.50"
 BASE = f"http://{HOST}/api/v1"
@@ -76,5 +76,5 @@ def config_entry() -> MockConfigEntry:
         title="Sinum",
         unique_id="0xtest-uid",
         data={"host": HOST, "token": TOKEN},
-        options={CONF_USE_WEBSOCKET: False},
+        options={CONF_USE_WEBSOCKET: False, CONF_IMPORT_SATEL: True},
     )

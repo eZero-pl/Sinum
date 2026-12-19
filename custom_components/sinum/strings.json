@@ -47,7 +47,11 @@
         "data": {
           "scan_interval": "Polling interval",
           "use_websocket": "Use the WebSocket for instant updates",
-          "create_config_entities": "Create configuration entities (disabled by default)"
+          "create_config_entities": "Create configuration entities (disabled by default)",
+          "import_satel": "Import Satel alarm devices connected to Sinum"
+        },
+        "data_description": {
+          "import_satel": "Off by default: use Home Assistant's own Satel Integra integration instead. Sinum's virtual alarm system is always imported."
         }
       }
     }
@@ -57,18 +61,36 @@
       "name": "Send command",
       "description": "Sends any command from the Sinum API to a device (advanced). The list of commands is in the API documentation.",
       "fields": {
-        "device_id": {"name": "Device", "description": "Sinum device."},
-        "command": {"name": "Command", "description": "Command name, e.g. turn_on, set_target_temperature, open."},
-        "body": {"name": "Value", "description": "Command parameter in raw API units (e.g. 215 = 21.5 °C). Leave empty for commands without parameters."}
+        "device_id": {
+          "name": "Device",
+          "description": "Sinum device."
+        },
+        "command": {
+          "name": "Command",
+          "description": "Command name, e.g. turn_on, set_target_temperature, open."
+        },
+        "body": {
+          "name": "Value",
+          "description": "Command parameter in raw API units (e.g. 215 = 21.5 °C). Leave empty for commands without parameters."
+        }
       }
     },
     "set_property": {
       "name": "Set property",
       "description": "Changes a writable device property (advanced). The value is given in real units and converted automatically.",
       "fields": {
-        "device_id": {"name": "Device", "description": "Sinum device."},
-        "property": {"name": "Property", "description": "Property name from the API, e.g. hysteresis."},
-        "value": {"name": "Value", "description": "New value."}
+        "device_id": {
+          "name": "Device",
+          "description": "Sinum device."
+        },
+        "property": {
+          "name": "Property",
+          "description": "Property name from the API, e.g. hysteresis."
+        },
+        "value": {
+          "name": "Value",
+          "description": "New value."
+        }
       }
     }
   }

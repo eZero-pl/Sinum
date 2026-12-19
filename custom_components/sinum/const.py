@@ -10,12 +10,15 @@ MANUFACTURER: Final = "TECH Sterowniki"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_USE_WEBSOCKET: Final = "use_websocket"
 CONF_CREATE_CONFIG_ENTITIES: Final = "create_config_entities"
+CONF_IMPORT_SATEL: Final = "import_satel"
 
 DEFAULT_SCAN_INTERVAL: Final = 15
 MIN_SCAN_INTERVAL: Final = 5
 MAX_SCAN_INTERVAL: Final = 300
 DEFAULT_USE_WEBSOCKET: Final = True
 DEFAULT_CREATE_CONFIG_ENTITIES: Final = True
+# Satel panels have their own Home Assistant integration (satel_integra).
+DEFAULT_IMPORT_SATEL: Final = False
 
 # How long to wait after a WebSocket message before refreshing (debounce).
 WS_REFRESH_DELAY: Final = 0.3

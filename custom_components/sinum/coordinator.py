@@ -25,8 +25,10 @@ from .api import (
     iter_events,
 )
 from .const import (
+    CONF_IMPORT_SATEL,
     CONF_SCAN_INTERVAL,
     CONF_USE_WEBSOCKET,
+    DEFAULT_IMPORT_SATEL,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_USE_WEBSOCKET,
     DEVICE_CLASSES,
@@ -94,6 +96,7 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             request_refresh_debouncer=Debouncer(hass, _LOGGER, cooldown=WS_REFRESH_DELAY, immediate=False),
         )
         self._poll_interval = timedelta(seconds=interval)
+        self._skip_satel = not entry.options.get(CONF_IMPORT_SATEL, DEFAULT_IMPORT_SATEL)
         self.client = client
         self.catalog = catalog
         self._poll_count = 0
@@ -139,6 +142,8 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
                 if not isinstance(item, dict) or "id" not in item:
                     continue
                 item.setdefault("class", dclass)
+                if self._skip_satel and is_satel_device(item):
+                    continue
                 device = SinumDevice(item, self.catalog)
                 data.devices[device.key] = device
 
@@ -146,8 +151,11 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
             data.parents = {}
             for pclass, items in parents_raw.items():
                 for item in items or []:
-                    if isinstance(item, dict) and "id" in item:
-                        data.parents[f"{parent_class(item, pclass)}:{item['id']}"] = item
+                    if not isinstance(item, dict) or "id" not in item:
+                        continue
+                    if self._skip_satel and is_satel_parent(item):
+                        continue
+                    data.parents[f"{parent_class(item, pclass)}:{item['id']}"] = item
         elif isinstance(parents_raw, Exception):
             _LOGGER.debug("Parent devices not refreshed: %s", parents_raw)
         if isinstance(rooms, list):
@@ -284,7 +292,9 @@ class SinumCoordinator(DataUpdateCoordinator[SinumData]):
                 key = SinumDevice.make_key(str(event.get("class", "")), event.get("id", -1))
                 device = self.data.devices.get(key)
                 if device is None:
-                    refresh = refresh or str(event.get("class", "")) in DEVICE_CLASSES
+                    ev_class = str(event.get("class", ""))
+                    if ev_class in DEVICE_CLASSES and not (self._skip_satel and ev_class == "alarm_system"):
+                        refresh = True
                     continue
                 updates = {k: v for k, v in event.items() if k not in ("class", "id")}
                 if updates:
@@ -307,6 +317,15 @@ IGNORED_EVENTS = {"minute_changed", "update", "weather_changed", "weather", "not
 def _is_noise(payload: Any) -> bool:
     types = frame_types(payload)
     return bool(types) and types <= IGNORED_EVENTS
+
+
+def is_satel_device(item: dict[str, Any]) -> bool:
+    """Devices of a Satel panel connected to Sinum (not Sinum's own virtual alarm)."""
+    return item.get("class") == "alarm_system" and str(item.get("variant", "")).startswith("satel")
+
+
+def is_satel_parent(item: dict[str, Any]) -> bool:
+    return str(item.get("type", "")).startswith("satel") or str(item.get("firm", "")).lower() == "satel"
 
 
 def parent_class(item: dict[str, Any], fallback: str) -> str:

@@ -47,7 +47,11 @@
         "data": {
           "scan_interval": "Interwał odpytywania",
           "use_websocket": "Używaj WebSocket do natychmiastowych aktualizacji",
-          "create_config_entities": "Twórz encje konfiguracyjne (domyślnie wyłączone)"
+          "create_config_entities": "Twórz encje konfiguracyjne (domyślnie wyłączone)",
+          "import_satel": "Importuj urządzenia alarmu Satel podłączonego do Sinum"
+        },
+        "data_description": {
+          "import_satel": "Domyślnie wyłączone: do Satela użyj wbudowanej integracji Satel Integra w Home Assistant. Wirtualny alarm Sinum jest importowany zawsze."
         }
       }
     }
@@ -57,18 +61,36 @@
       "name": "Wyślij komendę",
       "description": "Wysyła dowolną komendę z API Sinum do urządzenia (zaawansowane). Lista komend jest w dokumentacji API.",
       "fields": {
-        "device_id": {"name": "Urządzenie", "description": "Urządzenie Sinum."},
-        "command": {"name": "Komenda", "description": "Nazwa komendy, np. turn_on, set_target_temperature, open."},
-        "body": {"name": "Wartość", "description": "Parametr komendy w surowych jednostkach API (np. 215 = 21,5 °C). Puste dla komend bez parametrów."}
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenie Sinum."
+        },
+        "command": {
+          "name": "Komenda",
+          "description": "Nazwa komendy, np. turn_on, set_target_temperature, open."
+        },
+        "body": {
+          "name": "Wartość",
+          "description": "Parametr komendy w surowych jednostkach API (np. 215 = 21,5 °C). Puste dla komend bez parametrów."
+        }
       }
     },
     "set_property": {
       "name": "Ustaw właściwość",
       "description": "Zmienia zapisywalną właściwość urządzenia (zaawansowane). Wartość podajesz w rzeczywistych jednostkach, przeliczenie jest automatyczne.",
       "fields": {
-        "device_id": {"name": "Urządzenie", "description": "Urządzenie Sinum."},
-        "property": {"name": "Właściwość", "description": "Nazwa właściwości z API, np. hysteresis."},
-        "value": {"name": "Wartość", "description": "Nowa wartość."}
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Urządzenie Sinum."
+        },
+        "property": {
+          "name": "Właściwość",
+          "description": "Nazwa właściwości z API, np. hysteresis."
+        },
+        "value": {
+          "name": "Wartość",
+          "description": "Nowa wartość."
+        }
       }
     }
   }

@@ -22,9 +22,11 @@ from homeassistant.helpers.selector import (
 from .api import SinumAuthError, SinumClient, SinumConnectionError, SinumError
 from .const import (
     CONF_CREATE_CONFIG_ENTITIES,
+    CONF_IMPORT_SATEL,
     CONF_SCAN_INTERVAL,
     CONF_USE_WEBSOCKET,
     DEFAULT_CREATE_CONFIG_ENTITIES,
+    DEFAULT_IMPORT_SATEL,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_USE_WEBSOCKET,
     DOMAIN,
@@ -159,6 +161,9 @@ class SinumOptionsFlow(OptionsFlow):
                 vol.Required(
                     CONF_CREATE_CONFIG_ENTITIES,
                     default=options.get(CONF_CREATE_CONFIG_ENTITIES, DEFAULT_CREATE_CONFIG_ENTITIES),
+                ): bool,
+                vol.Required(
+                    CONF_IMPORT_SATEL, default=options.get(CONF_IMPORT_SATEL, DEFAULT_IMPORT_SATEL)
                 ): bool,
             }
         )
